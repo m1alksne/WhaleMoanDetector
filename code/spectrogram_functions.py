@@ -226,14 +226,27 @@ def freq_to_pixel(freq):
     
     return y
 
+_pixel_config = None
+
+def _load_pixel_config():
+    """
+    Load config.yaml once per process for pixel_to_freq / pixel_to_time.
+    These are called several times per detection, and re-reading the YAML file on every call
+    dominated run time on files with many detections.
+    """
+    global _pixel_config
+    if _pixel_config is None:
+        with open('config.yaml', 'r') as file:
+            _pixel_config = yaml.safe_load(file)
+    return _pixel_config
+
 def pixel_to_freq(y):
     """
     Map pixel to frequency position in the spectrogram
     """
 
     # load spectrogram parameters
-    with open('config.yaml', 'r') as file:
-        config = yaml.safe_load(file)
+    config = _load_pixel_config()
     min_freq = config['spectrogram']['min_freq']
     max_freq = config['spectrogram']['max_freq']
     Hz_per_bin = config['spectrogram']['Hz_per_bin']
@@ -277,8 +290,7 @@ def pixel_to_time(x):
     """
 
     # load spectrogram parameters
-    with open('config.yaml', 'r') as file:
-        config = yaml.safe_load(file)
+    config = _load_pixel_config()
     sec_per_bin = config['spectrogram']['sec_per_bin']
     window_size = config['spectrogram']['window_size']
 
