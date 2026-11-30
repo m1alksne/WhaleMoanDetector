@@ -54,8 +54,9 @@ def call_context_filter(txt_file_path):
         if group.empty:
             return group
 
-        # List to keep valid indices
-        valid_indices = []
+        # Valid indices, each stored once in first-seen order (a dict used as an ordered set).
+        # A plain list with repeats grew to hundreds of millions of entries on dense recordings (MemoryError).
+        valid_indices = {}
 
         # Iterate through each call
         for i, row in group.iterrows():
@@ -73,10 +74,10 @@ def call_context_filter(txt_file_path):
             # Rule 2: there are at least 3 calls in total,
             # then keep all calls in this window
             if not high_conf_calls.empty and windowed_calls.shape[0] >= 3:
-                valid_indices.extend(windowed_calls.index)  # Use extend to add all indices from windowed_calls
+                valid_indices.update(dict.fromkeys(windowed_calls.index))  # add all indices from windowed_calls
 
             # Return only the valid calls based on indices
-        return group.loc[valid_indices].drop_duplicates()  # Remove duplicates in case indices were added multiple times
+        return group.loc[list(valid_indices)].drop_duplicates()  # Remove duplicates in case indices were added multiple times
 
         
    

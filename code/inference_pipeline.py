@@ -72,10 +72,10 @@ for root, _, files in os.walk(wav_folder):
         tqdm.write(wav_file)
         output = predict_and_save_spectrograms(wav_file_path, model, model_name, device)     
 
-        # write detections to TXT file
-        for detection in output:
-            # write each detection as a line in the txt file, tab-separated
-            with open(detections_path, mode='a', encoding='utf-8') as detections:
+        # write detections to TXT file (open once per wav file instead of once per detection)
+        with open(detections_path, mode='a', encoding='utf-8') as detections:
+            for detection in output:
+                # write each detection as a line in the txt file, tab-separated
                 detections.write('\t'.join(str(detection[field]) for field in fieldnames) + '\n')
 
 call_context_filter(detections_path)
